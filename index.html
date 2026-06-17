@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1a3a5c">
+<meta name="description" content="Nepal Local Logistics - Connect shopkeepers with drivers across all 77 districts">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nepal Logistics">
+<link rel="manifest" href="#" id="manifest-link">
+<title>Nepal Logistics — Shopkeeper & Driver Portal</title>
+<style>
+  :root {
+    --primary: #1a3a5c;
+    --primary-light: #2a5a8c;
+    --accent: #e85d04;
+    --accent-light: #f48c06;
+    --success: #2d6a4f;
+    --success-light: #40916c;
+    --danger: #9b2226;
+    --warning: #ca6702;
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --surface2: #f0f2f5;
+    --border: #d0d7de;
+    --text: #1a2332;
+    --text2: #4a5568;
+    --text3: #718096;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overscroll-behavior: none; }
+  .screen { display: none; min-height: 100vh; flex-direction: column; }
+  .screen.active { display: flex; }
+  /* HEADER */
+  .header { background: var(--primary); color: white; padding: 16px 20px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; }
+  .header-back { background: rgba(255,255,255,0.15); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .header h1 { font-size: 18px; font-weight: 700; flex: 1; }
+  .header-badge { background: var(--accent); color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  /* CONTENT */
+  .content { flex: 1; padding: 20px; overflow-y: auto; }
+  .content-tight { flex: 1; overflow-y: auto; }
+  /* LANDING */
+  .landing-hero { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; padding: 40px 24px; text-align: center; }
+  .landing-hero .logo { font-size: 48px; margin-bottom: 12px; }
+  .landing-hero h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+  .landing-hero p { font-size: 15px; opacity: 0.85; line-height: 1.5; }
+  .landing-cards { padding: 24px 20px; display: grid; gap: 16px; }
+  .role-card { background: var(--surface); border-radius: var(--radius); padding: 28px 24px; border: 2px solid var(--border); cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 16px; }
+  .role-card:hover, .role-card:active { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .role-icon { font-size: 40px; width: 64px; height: 64px; background: var(--surface2); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .role-info h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .role-info p { font-size: 13px; color: var(--text2); line-height: 1.4; }
+  .role-arrow { margin-left: auto; font-size: 20px; color: var(--text3); }
+  /* FORMS */
+  .form-section { background: var(--surface); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .form-section h3 { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+  .field input, .field select, .field textarea { width: 100%; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 16px; background: var(--bg); color: var(--text); transition: border-color 0.2s; -webkit-appearance: none; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--primary); background: white; }
+  .field textarea { resize: vertical; min-height: 80px; }
+  .field-hint { font-size: 12px; color: var(--text3); margin-top: 4px; }
+  /* BUTTONS */
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px 24px; border-radius: var(--radius-sm); font-size: 16px; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s; width: 100%; }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-accent { background: var(--accent); color: white; }
+  .btn-accent:hover { background: var(--accent-light); }
+  .btn-success { background: var(--success); color: white; }
+  .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-sm { padding: 10px 16px; font-size: 14px; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  /* TOGGLE */
+  .toggle-group { display: flex; background: var(--surface2); border-radius: var(--radius-sm); padding: 4px; gap: 4px; }
+  .toggle-opt { flex: 1; padding: 10px; text-align: center; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text2); transition: all 0.2s; border: none; background: transparent; }
+  .toggle-opt.active { background: var(--primary); color: white; }
+  .toggle-opt.active.success { background: var(--success-light); }
+  .toggle-opt.active.danger { background: var(--danger); }
+  /* CHECKBOX DISTRICTS */
+  .district-search { margin-bottom: 12px; }
+  .district-list { max-height: 300px; overflow-y: auto; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); }
+  .district-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s; }
+  .district-item:last-child { border-bottom: none; }
+  .district-item:hover { background: var(--surface2); }
+  .district-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+  .district-item label { font-size: 14px; cursor: pointer; flex: 1; }
+  .district-all { background: var(--primary); }
+  .district-all label { color: white; font-weight: 700; }
+  .district-all input[type="checkbox"] { accent-color: white; }
+  .selected-count { font-size: 13px; color: var(--primary); font-weight: 600; margin-top: 8px; }
+  /* PHOTO UPLOAD */
+  .photo-upload { border: 2px dashed var(--border); border-radius: var(--radius-sm); padding: 24px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--bg); }
+  .photo-upload:hover { border-color: var(--primary); background: rgba(26,58,92,0.04); }
+  .photo-upload input { display: none; }
+  .photo-preview { width: 100%; max-height: 200px; object-fit: cover; border-radius: var(--radius-sm); margin-top: 12px; }
+  .upload-icon { font-size: 36px; margin-bottom: 8px; }
+  .upload-text { font-size: 14px; color: var(--text2); }
+  /* STATUS BADGE */
+  .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; }
+  .status-badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; }
+  .status-available { background: rgba(45,106,79,0.12); color: var(--success); }
+  .status-available::before { background: var(--success); }
+  .status-busy { background: rgba(155,34,38,0.12); color: var(--danger); }
+  .status-busy::before { background: var(--danger); }
+  /* DASHBOARD */
+  .dash-header { background: var(--primary); color: white; padding: 24px 20px 32px; }
+  .dash-header h2 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .dash-header p { font-size: 14px; opacity: 0.8; }
+  .dash-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px; margin-top: -20px; }
+  .stat-card { background: var(--surface); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+  .stat-card .stat-num { font-size: 28px; font-weight: 800; color: var(--primary); }
+  .stat-card .stat-label { font-size: 12px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+  .dash-actions { padding: 20px; display: grid; gap: 12px; }
+  .action-card { background: var(--surface); border-radius: var(--radius); padding: 20px; display: flex; align-items: center; gap: 16px; cursor: pointer; border: 1.5px solid var(--border); transition: all 0.2s; }
+  .action-card:hover { border-color: var(--primary); box-shadow: var(--shadow); }
+  .action-icon { width: 48px; height: 48px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .action-icon.blue { background: rgba(26,58,92,0.1); }
+  .action-icon.orange { background: rgba(232,93,4,0.1); }
+  .action-icon.green { background: rgba(45,106,79,0.1); }
+  .action-icon.purple { background: rgba(107,70,193,0.1); }
+  .action-info h3 { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+  .action-info p { font-size: 13px; color: var(--text3); }
+  /* DRIVER LIST */
+  .driver-card { background: var(--surface); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; border: 1.5px solid var(--border); display: flex; align-items: center; gap: 14px; }
+  .driver-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--surface2); overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .driver-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .driver-info { flex: 1; }
+  .driver-name { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+  .driver-vehicle { font-size: 13px; color: var(--text3); margin-bottom: 6px; }
+  .driver-districts { display: flex; flex-wrap: wrap; gap: 4px; }
+  .district-tag { background: var(--surface2); color: var(--text2); padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .district-tag.all-nepal { background: rgba(26,58,92,0.1); color: var(--primary); }
+  .driver-status { margin-left: auto; flex-shrink: 0; }
+  .hire-btn { margin-top: 8px; display: flex; }
+  /* DELIVERY REQUEST */
+  .track-toggle { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--surface2); border-radius: var(--radius-sm); }
+  .track-toggle-label { flex: 1; }
+  .track-toggle-label h4 { font-size: 14px; font-weight: 700; }
+  .track-toggle-label p { font-size: 12px; color: var(--text3); }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-sw { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: var(--border); transition: .3s; border-radius: 28px; }
+  .slider-sw:before { position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px; background: white; transition: .3s; border-radius: 50%; }
+  input:checked + .slider-sw { background: var(--primary); }
+  input:checked + .slider-sw:before { transform: translateX(24px); }
+  /* RECEIPT */
+  .receipt { background: white; border: 2px dashed var(--border); border-radius: var(--radius); padding: 24px; max-width: 400px; margin: 0 auto; }
+  .receipt-header { text-align: center; border-bottom: 2px dashed var(--border); padding-bottom: 16px; margin-bottom: 16px; }
+  .receipt-logo { font-size: 28px; margin-bottom: 4px; }
+  .receipt-title { font-size: 20px; font-weight: 800; color: var(--primary); }
+  .receipt-sub { font-size: 12px; color: var(--text3); }
+  .receipt-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--surface2); }
+  .receipt-row:last-of-type { border-bottom: none; }
+  .receipt-label { font-size: 13px; color: var(--text3); }
+  .receipt-val { font-size: 13px; font-weight: 600; text-align: right; max-width: 55%; }
+  .receipt-footer { margin-top: 16px; padding-top: 16px; border-top: 2px dashed var(--border); text-align: center; }
+  .receipt-id { font-family: monospace; font-size: 13px; color: var(--text3); }
+  .receipt-stamp { font-size: 36px; opacity: 0.15; font-weight: 900; color: var(--success); transform: rotate(-20deg); position: absolute; }
+  /* RENEW SERVICE */
+  .service-card { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; border-radius: var(--radius); padding: 24px; margin-bottom: 16px; }
+  .service-status { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .service-dot { width: 10px; height: 10px; border-radius: 50%; background: #4ade80; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.7;transform:scale(1.2)} }
+  .service-status span { font-size: 14px; font-weight: 700; }
+  .service-plan { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+  .service-desc { font-size: 13px; opacity: 0.8; }
+  /* GPS */
+  .gps-display { background: var(--surface2); border-radius: var(--radius-sm); padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .gps-icon { font-size: 22px; }
+  .gps-coords { font-size: 13px; font-family: monospace; color: var(--text2); }
+  /* NOTIFICATIONS / TOAST */
+  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--text); color: white; padding: 12px 20px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; z-index: 999; transition: transform 0.3s; white-space: nowrap; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  /* BOTTOM NAV */
+  .bottom-nav { background: var(--surface); border-top: 1px solid var(--border); display: flex; padding: 8px 0 env(safe-area-inset-bottom, 8px); position: sticky; bottom: 0; z-index: 100; }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; cursor: pointer; color: var(--text3); font-size: 10px; font-weight: 600; border: none; background: none; transition: color 0.2s; }
+  .nav-item.active { color: var(--primary); }
+  .nav-icon { font-size: 22px; }
+  /* TRACKING */
+  .tracking-bar { background: rgba(45,106,79,0.1); border-left: 4px solid var(--success); padding: 12px 16px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-bottom: 12px; }
+  .tracking-bar h4 { color: var(--success); font-size: 13px; font-weight: 700; }
+  .tracking-bar p { font-size: 12px; color: var(--text3); }
+  .progress-track { display: flex; align-items: center; padding: 20px 0; }
+  .track-step { display: flex; flex-direction: column; align-items: center; flex: 1; }
+  .track-circle { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .track-circle.done { background: var(--success); color: white; }
+  .track-circle.active { background: var(--primary); color: white; }
+  .track-circle.pending { background: var(--border); color: var(--text3); }
+  .track-line { flex: 1; height: 3px; background: var(--border); margin: 0 -2px; margin-bottom: 22px; }
+  .track-line.done { background: var(--success); }
+  .track-label { font-size: 10px; color: var(--text3); font-weight: 600; text-align: center; max-width: 60px; }
+  /* LIST */
+  .list-item { background: var(--surface); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 8px; border: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+  .list-item-icon { font-size: 20px; width: 40px; height: 40px; background: var(--surface2); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .list-item-info { flex: 1; }
+  .list-item-title { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .list-item-sub { font-size: 12px; color: var(--text3); }
+  .list-item-right { text-align: right; }
+  /* EMPTY */
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text3); }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-text { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: var(--text2); }
+  .empty-sub { font-size: 13px; }
+  /* INSTALL BANNER */
+  #install-banner { display: none; background: var(--accent); color: white; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  #install-banner.visible { display: flex; }
+  #install-banner p { flex: 1; font-size: 13px; font-weight: 600; }
+  #install-btn { background: white; color: var(--accent); border: none; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+  #install-dismiss { background: none; border: none; color: white; font-size: 20px; cursor: pointer; padding: 0 4px; }
+  /* SPINNER */
+  .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* OFFLINE */
+  #offline-bar { display: none; background: var(--warning); color: white; text-align: center; padding: 8px; font-size: 13px; font-weight: 700; }
+  #offline-bar.visible { display: block; }
+  /* TABS */
+  .tab-bar { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 20px; overflow-x: auto; }
+  .tab { padding: 14px 16px; font-size: 14px; font-weight: 600; color: var(--text3); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; flex-shrink: 0; }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  /* RESPONSIVE */
+  @media (max-width: 380px) { .stat-num { font-size: 22px; } .role-icon { width: 52px; height: 52px; font-size: 28px; } }
+</style>
+</head>
+<body>
+
+<div id="offline-bar">📡 No internet connection — working offline</div>
+<div id="install-banner">
+  <p>📲 Install Nepal Logistics app</p>
+  <button id="install-btn" onclick="installPWA()">Install</button>
+  <button id="install-dismiss" onclick="this.parentElement.classList.remove('visible')">×</button>
+</div>
+<div id="toast"></div>
+
+<!-- ============ LANDING SCREEN ============ -->
+<div id="screen-landing" class="screen active">
+  <div class="landing-hero">
+    <div class="logo">🚛</div>
+    <h1>Nepal Logistics</h1>
+    <p>Connect shopkeepers with drivers across all 77 districts of Nepal</p>
+  </div>
+  <div class="landing-cards">
+    <div class="role-card" onclick="goTo('screen-driver-reg')">
+      <div class="role-icon">🚚</div>
+      <div class="role-info">
+        <h2>I'm a Driver</h2>
+        <p>Register your vehicle, set your delivery area, and start accepting orders</p>
+      </div>
+      <span class="role-arrow">›</span>
+    </div>
+    <div class="role-card" onclick="goTo('screen-shop-reg')">
+      <div class="role-icon">🏪</div>
+      <div class="role-info">
+        <h2>I'm a Shopkeeper</h2>
+        <p>Post delivery requests and find available drivers near you</p>
+      </div>
+      <span class="role-arrow">›</span>
+    </div>
+  </div>
+  <div style="padding: 0 20px 20px; text-align: center;">
+    <p style="font-size: 13px; color: var(--text3);">Already registered? <span style="color: var(--primary); font-weight: 700; cursor: pointer;" onclick="showLogin()">Sign in →</span></p>
+  </div>
+</div>
+
+<!-- ============ DRIVER REGISTRATION ============ -->
+<div id="screen-driver-reg" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="goTo('screen-landing')">‹</button>
+    <h1>Driver Registration</h1>
+  </div>
+  <div class="content" id="driver-reg-content">
+    <div class="form-section">
+      <h3>🚗 Vehicle Details</h3>
+      <div class="field">
+        <label>Vehicle Number *</label>
+        <input type="text" id="drv-vehicle-num" placeholder="e.g. BA 1 CH 2345" style="text-transform: uppercase;">
+      </div>
+      <div class="field">
+        <label>Vehicle Type *</label>
+        <select id="drv-vehicle-type">
+          <option value="">Select vehicle type</option>
+          <option>Small Truck (Mini Tempo)</option>
+          <option>Medium Truck</option>
+          <option>Large Truck (Tata)</option>
+          <option>Pickup (Ford/Mahindra)</option>
+          <option>Three-Wheeler (Tempo)</option>
+          <option>Motorcycle</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Vehicle Photo *</label>
+        <div class="photo-upload" onclick="document.getElementById('drv-vehicle-photo').click()">
+          <input type="file" id="drv-vehicle-photo" accept="image/*" capture="environment" onchange="previewPhoto(this,'drv-photo-preview')">
+          <div class="upload-icon">📷</div>
+          <div class="upload-text">Tap to take or upload vehicle photo<br><small style="color:var(--text3)">JPG, PNG — required for verification</small></div>
+          <img class="photo-preview" id="drv-photo-preview" style="display:none" alt="Vehicle preview">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>👤 Personal Details</h3>
+      <div class="field">
+        <label>Full Name *</label>
+        <input type="text" id="drv-name" placeholder="Your full name">
+      </div>
+      <div class="field">
+        <label>Phone Number *</label>
+        <input type="tel" id="drv-phone" placeholder="98XXXXXXXX">
+      </div>
+      <div class="field">
+        <label>License Number *</label>
+        <input type="text" id="drv-license" placeholder="Driving license number">
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>📍 Service Area</h3>
+      <p style="font-size: 13px; color: var(--text3); margin-bottom: 12px;">Select the districts you deliver to. You can select multiple.</p>
+
+      <div class="district-search field">
+        <input type="text" id="district-search-drv" placeholder="🔍 Search districts..." oninput="filterDistricts('drv')">
+      </div>
+
+      <div class="district-list" id="district-list-drv">
+        <!-- populated by JS -->
+      </div>
+      <div class="selected-count" id="drv-selected-count">0 districts selected</div>
+    </div>
+
+    <button class="btn btn-primary" onclick="registerDriver()" style="margin-bottom: 20px;">
+      ✅ Complete Registration
+    </button>
+  </div>
+</div>
+
+<!-- ============ SHOPKEEPER REGISTRATION ============ -->
+<div id="screen-shop-reg" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="goTo('screen-landing')">‹</button>
+    <h1>Shopkeeper Registration</h1>
+  </div>
+  <div class="content">
+    <div class="form-section">
+      <h3>🏪 Store Details</h3>
+      <div class="field">
+        <label>Store Name *</label>
+        <input type="text" id="shop-name" placeholder="e.g. Shree Ram Hardware Store">
+      </div>
+      <div class="field">
+        <label>Owner Name *</label>
+        <input type="text" id="shop-owner" placeholder="Your full name">
+      </div>
+      <div class="field">
+        <label>Phone Number *</label>
+        <input type="tel" id="shop-phone" placeholder="98XXXXXXXX">
+      </div>
+      <div class="field">
+        <label>Store Address *</label>
+        <textarea id="shop-address" placeholder="Street/Tole, Ward, Municipality/VDC, District"></textarea>
+      </div>
+      <div class="field">
+        <label>Store District *</label>
+        <select id="shop-district">
+          <option value="">Select your district</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>📍 GPS Location</h3>
+      <p style="font-size: 13px; color: var(--text3); margin-bottom: 12px;">We'll auto-detect your location to find nearby drivers</p>
+      <div class="gps-display" id="gps-display">
+        <span class="gps-icon">📡</span>
+        <span class="gps-coords" id="gps-coords">Tap button to get location</span>
+      </div>
+      <input type="hidden" id="shop-lat">
+      <input type="hidden" id="shop-lng">
+      <button class="btn btn-outline" style="margin-top: 12px;" onclick="getLocation()">
+        📍 Get My Location
+      </button>
+    </div>
+
+    <button class="btn btn-primary" onclick="registerShopkeeper()" style="margin-bottom: 20px;">
+      ✅ Complete Registration
+    </button>
+  </div>
+</div>
+
+<!-- ============ DRIVER DASHBOARD ============ -->
+<div id="screen-driver-dash" class="screen">
+  <div class="dash-header">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <div>
+        <div style="font-size: 13px; opacity: 0.8; margin-bottom: 4px;">Welcome back,</div>
+        <h2 id="drv-dash-name">Driver</h2>
+        <div style="font-size: 13px; opacity: 0.8;" id="drv-dash-vehicle">—</div>
+      </div>
+      <div>
+        <span class="status-badge" id="drv-status-badge" style="background:rgba(255,255,255,0.2); color:white;">● Available</span>
+      </div>
+    </div>
+    <div style="margin-top: 16px;">
+      <div class="toggle-group" style="background: rgba(255,255,255,0.15);">
+        <button class="toggle-opt active success" id="btn-available" onclick="setDriverStatus('available')">🟢 Available</button>
+        <button class="toggle-opt" id="btn-busy" onclick="setDriverStatus('busy')">🔴 Busy</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-stats">
+    <div class="stat-card">
+      <div class="stat-num" id="drv-stat-deliveries">0</div>
+      <div class="stat-label">Deliveries</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="drv-stat-districts">0</div>
+      <div class="stat-label">Districts</div>
+    </div>
+  </div>
+
+  <div class="content-tight">
+    <!-- SERVICE CARD -->
+    <div style="padding: 20px 20px 0;">
+      <div class="service-card">
+        <div class="service-status">
+          <div class="service-dot" id="service-dot"></div>
+          <span id="service-status-text">Service Active</span>
+        </div>
+        <div class="service-plan" id="service-plan-text">Free Plan</div>
+        <div class="service-desc" id="service-desc-text">All features included at no cost</div>
+        <button class="btn btn-accent" style="margin-top: 16px;" onclick="renewService()" id="renew-btn">
+          🔄 Renew Service
+        </button>
+      </div>
+    </div>
+
+    <!-- PENDING REQUESTS -->
+    <div style="padding: 0 20px 20px;">
+      <h3 style="font-size: 15px; font-weight: 700; margin: 16px 0 12px;">📦 Pending Requests</h3>
+      <div id="drv-requests-list">
+        <div class="empty-state">
+          <div class="empty-icon">📭</div>
+          <div class="empty-text">No requests yet</div>
+          <div class="empty-sub">Delivery requests from shopkeepers will appear here</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="showDriverTab('home')"><span class="nav-icon">🏠</span>Home</button>
+    <button class="nav-item" onclick="showDriverTab('deliveries')"><span class="nav-icon">📦</span>Deliveries</button>
+    <button class="nav-item" onclick="showDriverTab('profile')"><span class="nav-icon">👤</span>Profile</button>
+  </div>
+</div>
+
+<!-- ============ SHOPKEEPER DASHBOARD ============ -->
+<div id="screen-shop-dash" class="screen">
+  <div class="dash-header">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <div>
+        <div style="font-size: 13px; opacity: 0.8; margin-bottom: 4px;">Welcome back,</div>
+        <h2 id="shop-dash-name">Shopkeeper</h2>
+        <div style="font-size: 13px; opacity: 0.8;" id="shop-dash-store">—</div>
+      </div>
+      <div style="font-size: 24px;">🏪</div>
+    </div>
+  </div>
+
+  <div class="dash-stats">
+    <div class="stat-card">
+      <div class="stat-num" id="shop-stat-requests">0</div>
+      <div class="stat-label">Requests</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="shop-stat-completed">0</div>
+      <div class="stat-label">Completed</div>
+    </div>
+  </div>
+
+  <div class="content-tight" id="shop-dash-content">
+    <div style="padding: 20px 20px 0;">
+      <div class="service-card">
+        <div class="service-status">
+          <div class="service-dot"></div>
+          <span>Service Active</span>
+        </div>
+        <div class="service-plan">Free Plan</div>
+        <div class="service-desc">Post unlimited delivery requests</div>
+        <button class="btn btn-accent" style="margin-top: 16px;" onclick="renewService()">
+          🔄 Renew Service
+        </button>
+      </div>
+    </div>
+    <div style="padding: 0 20px 20px;">
+      <div class="dash-actions" style="padding: 0; margin-top: 12px;">
+        <div class="action-card" onclick="goTo('screen-new-request')">
+          <div class="action-icon orange">📦</div>
+          <div class="action-info">
+            <h3>New Delivery Request</h3>
+            <p>Find a driver for your goods</p>
+          </div>
+          <span style="font-size: 20px;">›</span>
+        </div>
+        <div class="action-card" onclick="goTo('screen-find-drivers')">
+          <div class="action-icon blue">🚚</div>
+          <div class="action-info">
+            <h3>Find Available Drivers</h3>
+            <p>Browse drivers by district</p>
+          </div>
+          <span style="font-size: 20px;">›</span>
+        </div>
+        <div class="action-card" onclick="goTo('screen-my-deliveries')">
+          <div class="action-icon green">📋</div>
+          <div class="action-info">
+            <h3>My Deliveries</h3>
+            <p>Track active and past deliveries</p>
+          </div>
+          <span style="font-size: 20px;">›</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick=""><span class="nav-icon">🏠</span>Home</button>
+    <button class="nav-item" onclick="goTo('screen-find-drivers')"><span class="nav-icon">🚚</span>Drivers</button>
+    <button class="nav-item" onclick="goTo('screen-my-deliveries')"><span class="nav-icon">📦</span>Orders</button>
+    <button class="nav-item" onclick=""><span class="nav-icon">👤</span>Profile</button>
+  </div>
+</div>
+
+<!-- ============ NEW DELIVERY REQUEST ============ -->
+<div id="screen-new-request" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="goTo('screen-shop-dash')">‹</button>
+    <h1>New Delivery Request</h1>
+  </div>
+  <div class="content">
+    <div class="form-section">
+      <h3>📦 Load Details</h3>
+      <div class="field">
+        <label>Load Description *</label>
+        <input type="text" id="req-load" placeholder="e.g. Cement Bags, Furniture, Livestock...">
+      </div>
+      <div class="field">
+        <label>Quantity / Weight</label>
+        <input type="text" id="req-qty" placeholder="e.g. 50 bags, 200 kg, 3 animals">
+      </div>
+      <div class="field">
+        <label>Special Instructions</label>
+        <textarea id="req-notes" placeholder="Handle with care, fragile items, etc."></textarea>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>📍 Delivery Details</h3>
+      <div class="field">
+        <label>Pickup Location *</label>
+        <input type="text" id="req-pickup" placeholder="Your store address / pickup point">
+      </div>
+      <div class="field">
+        <label>Destination District *</label>
+        <select id="req-district">
+          <option value="">Select destination district</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Delivery Address *</label>
+        <textarea id="req-dest-address" placeholder="Full delivery address at destination"></textarea>
+      </div>
+      <div class="field">
+        <label>Receiver's Phone</label>
+        <input type="tel" id="req-receiver-phone" placeholder="98XXXXXXXX">
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>📡 Delivery Tracking</h3>
+      <div class="track-toggle">
+        <div class="track-toggle-label">
+          <h4>Enable Live Tracking?</h4>
+          <p>Get real-time status updates from your driver</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="req-tracking" checked>
+          <span class="slider-sw"></span>
+        </label>
+      </div>
+      <p style="font-size: 12px; color: var(--text3); margin-top: 8px;">If OFF, you'll only receive delivery completion notification</p>
+    </div>
+
+    <div class="form-section">
+      <h3>🚚 Preferred Driver</h3>
+      <div class="field">
+        <label>Select Driver (optional)</label>
+        <select id="req-driver">
+          <option value="">Any available driver</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn btn-accent" onclick="submitDeliveryRequest()" style="margin-bottom: 20px;">
+      📤 Submit Request
+    </button>
+  </div>
+</div>
+
+<!-- ============ FIND DRIVERS ============ -->
+<div id="screen-find-drivers" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="goTo('screen-shop-dash')">‹</button>
+    <h1>Available Drivers</h1>
+    <span class="header-badge" id="drv-count-badge">0</span>
+  </div>
+  <div class="content-tight">
+    <div style="padding: 16px 20px; background: var(--surface); border-bottom: 1px solid var(--border);">
+      <div class="field" style="margin: 0;">
+        <select id="filter-district" onchange="filterDrivers()" style="padding: 12px 16px;">
+          <option value="">🔍 Filter by district...</option>
+        </select>
+      </div>
+    </div>
+    <div style="padding: 16px 20px;" id="drivers-list-container">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ============ MY DELIVERIES ============ -->
+<div id="screen-my-deliveries" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="goTo('screen-shop-dash')">‹</button>
+    <h1>My Deliveries</h1>
+  </div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchDelivTab(0)">Active</div>
+    <div class="tab" onclick="switchDelivTab(1)">Completed</div>
+    <div class="tab" onclick="switchDelivTab(2)">All</div>
+  </div>
+  <div class="content-tight">
+    <div style="padding: 16px 20px;" id="deliveries-list">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ============ TRACKING SCREEN ============ -->
+<div id="screen-tracking" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="goTo('screen-my-deliveries')">‹</button>
+    <h1>Track Delivery</h1>
+    <span class="header-badge" id="tracking-status-badge">Active</span>
+  </div>
+  <div class="content" id="tracking-content">
+    <!-- Populated by JS -->
+  </div>
+</div>
+
+<!-- ============ RECEIPT SCREEN ============ -->
+<div id="screen-receipt" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="goTo('screen-my-deliveries')">‹</button>
+    <h1>Digital Receipt</h1>
+  </div>
+  <div class="content">
+    <div id="receipt-content">
+      <!-- Populated by JS -->
+    </div>
+    <div class="btn-row" style="margin-bottom: 20px;">
+      <button class="btn btn-outline btn-sm" onclick="downloadReceipt()">💾 Save</button>
+      <button class="btn btn-primary btn-sm" onclick="shareReceipt()">📤 Share</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const NEPAL_DISTRICTS = [
+  "Achham","Arghakhanchi","Baglung","Baitadi","Bajhang","Bajura","Banke","Bara","Bardiya","Bhaktapur",
+  "Bhojpur","Chitwan","Dadeldhura","Dailekh","Dang","Darchula","Dhading","Dhankuta","Dhanusa","Dolakha",
+  "Dolpa","Doti","Eastern Rukum","Gorkha","Gulmi","Humla","Ilam","Jajarkot","Jhapa","Jumla",
+  "Kailali","Kalikot","Kanchanpur","Kapilvastu","Kaski","Kathmandu","Kavrepalanchok","Khotang","Lalitpur","Lamjung",
+  "Mahottari","Makwanpur","Manang","Morang","Mugu","Mustang","Myagdi","Nawalparasi East","Nawalparasi West","Nuwakot",
+  "Okhaldhunga","Palpa","Panchthar","Parbat","Parsa","Pyuthan","Ramechhap","Rasuwa","Rautahat","Rolpa",
+  "Rupandehi","Salyan","Sankhuwasabha","Saptari","Sarlahi","Sindhuli","Sindhupalchok","Siraha","Solukhumbu","Sunsari",
+  "Surkhet","Syangja","Taplejung","Terhathum","Udayapur","Western Rukum","Rukum (East)","Nawalpur"
+];
+
+// Backend toggle — set false to enable payments
+const IS_FREE = true;
+const MONTHLY_PRICE_NPR = 100;
+
+// App state
+let state = {
+  role: null,
+  driver: null,
+  shopkeeper: null,
+  drivers: [],
+  deliveries: [],
+  deliveryIdCounter: 1000,
+  driverIdCounter: 100
+};
+
+// Load from localStorage
+function loadState() {
+  try {
+    const saved = localStorage.getItem('nepal_logistics_state');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state = { ...state, ...parsed };
+    }
+  } catch(e) {}
+  seedSampleDrivers();
+}
+
+function saveState() {
+  try { localStorage.setItem('nepal_logistics_state', JSON.stringify(state)); } catch(e) {}
+}
+
+function seedSampleDrivers() {
+  if (state.drivers.length === 0) {
+    state.drivers = [
+      { id: 1, name: "Ram Bahadur Thapa", vehicle: "BA 3 KHA 1234", vehicleType: "Medium Truck", phone: "9841234567", districts: ["all"], status: "available", deliveries: 47, photo: null },
+      { id: 2, name: "Sita Kumari Sharma", vehicle: "GA 1 CH 5678", vehicleType: "Pickup", phone: "9851234567", districts: ["Kathmandu","Lalitpur","Bhaktapur","Kavrepalanchok"], status: "busy", deliveries: 23, photo: null },
+      { id: 3, name: "Bikram Gurung", vehicle: "KO 1 PA 9012", vehicleType: "Small Truck", phone: "9861234567", districts: ["Kaski","Syangja","Lamjung","Gorkha","Baglung","Parbat","Myagdi"], status: "available", deliveries: 15, photo: null },
+      { id: 4, name: "Priya Rai", vehicle: "ME 2 JA 3456", vehicleType: "Three-Wheeler", phone: "9871234567", districts: ["Jhapa","Ilam","Taplejung","Panchthar","Terhathum"], status: "available", deliveries: 8, photo: null }
+    ];
+    saveState();
+  }
+}
+
+// ===================== NAVIGATION =====================
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(screenId);
+  if (target) { target.classList.add('active'); target.scrollTop = 0; }
+  onScreenEnter(screenId);
+}
+
+function onScreenEnter(id) {
+  if (id === 'screen-find-drivers') renderDriversList();
+  if (id === 'screen-my-deliveries') renderDeliveries();
+  if (id === 'screen-driver-dash') updateDriverDash();
+  if (id === 'screen-shop-dash') updateShopDash();
+  if (id === 'screen-new-request') populateRequestDrivers();
+}
+
+// ===================== DISTRICT UI =====================
+function buildDistrictList(containerId, searchId, checkboxName) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const allItem = document.createElement('div');
+  allItem.className = 'district-item district-all';
+  allItem.innerHTML = `<input type="checkbox" id="${checkboxName}-all" name="${checkboxName}"> <label for="${checkboxName}-all">🌏 All Nepal Delivery</label>`;
+  allItem.querySelector('input').addEventListener('change', function() {
+    const allBoxes = container.querySelectorAll(`input[name="${checkboxName}"]`);
+    allBoxes.forEach(b => { if (b !== this) b.checked = this.checked; b.disabled = this.checked && b !== this; });
+    updateDistrictCount(checkboxName, containerId);
+  });
+  container.appendChild(allItem);
+
+  NEPAL_DISTRICTS.sort().forEach(d => {
+    const item = document.createElement('div');
+    item.className = 'district-item';
+    item.dataset.district = d.toLowerCase();
+    item.innerHTML = `<input type="checkbox" id="${checkboxName}-${d}" name="${checkboxName}" value="${d}"> <label for="${checkboxName}-${d}">${d}</label>`;
+    item.querySelector('input').addEventListener('change', () => updateDistrictCount(checkboxName, containerId));
+    container.appendChild(item);
+  });
+}
+
+function filterDistricts(suffix) {
+  const q = document.getElementById('district-search-' + suffix).value.toLowerCase();
+  document.querySelectorAll('#district-list-' + suffix + ' .district-item:not(.district-all)').forEach(el => {
+    el.style.display = el.dataset.district.includes(q) ? '' : 'none';
+  });
+}
+
+function updateDistrictCount(name, containerId) {
+  const checked = document.querySelectorAll(`#${containerId} input[name="${name}"]:checked`);
+  const allChecked = document.getElementById(`${name}-all`)?.checked;
+  const countEl = document.getElementById(name.replace('chk','') + 'selected-count') || document.getElementById('drv-selected-count');
+  if (countEl) {
+    countEl.textContent = allChecked ? '🌏 All Nepal selected' : `${checked.length} district${checked.length !== 1 ? 's' : ''} selected`;
+  }
+}
+
+function getSelectedDistricts(name, containerId) {
+  const allChecked = document.getElementById(`${name}-all`)?.checked;
+  if (allChecked) return ['all'];
+  const checked = document.querySelectorAll(`#${containerId} input[name="${name}"]:checked:not(#${name}-all)`);
+  return Array.from(checked).map(c => c.value);
+}
+
+function populateDistrictSelect(selectId) {
+  const sel = document.getElementById(selectId);
+  if (!sel || sel.options.length > 1) return;
+  NEPAL_DISTRICTS.sort().forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d; opt.textContent = d;
+    sel.appendChild(opt);
+  });
+}
+
+// ===================== PHOTO UPLOAD =====================
+function previewPhoto(input, previewId) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById(previewId);
+    img.src = e.target.result;
+    img.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ===================== GPS =====================
+function getLocation() {
+  const btn = event.target;
+  btn.textContent = '⏳ Getting location...';
+  btn.disabled = true;
+  if (!navigator.geolocation) { showToast('Geolocation not supported'); btn.textContent = '📍 Get My Location'; btn.disabled = false; return; }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      document.getElementById('shop-lat').value = pos.coords.latitude.toFixed(6);
+      document.getElementById('shop-lng').value = pos.coords.longitude.toFixed(6);
+      document.getElementById('gps-coords').textContent = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+      document.getElementById('gps-display').style.borderLeft = '4px solid var(--success)';
+      btn.textContent = '✅ Location Captured';
+      showToast('📍 Location captured successfully!');
+    },
+    err => {
+      showToast('Could not get location. Check permissions.');
+      btn.textContent = '📍 Get My Location';
+      btn.disabled = false;
+    }
+  );
+}
+
+// ===================== REGISTRATION =====================
+function registerDriver() {
+  const name = document.getElementById('drv-name').value.trim();
+  const vehicleNum = document.getElementById('drv-vehicle-num').value.trim();
+  const vehicleType = document.getElementById('drv-vehicle-type').value;
+  const phone = document.getElementById('drv-phone').value.trim();
+  const license = document.getElementById('drv-license').value.trim();
+  const districts = getSelectedDistricts('chkdrv', 'district-list-drv');
+
+  if (!name) { showToast('Please enter your name'); return; }
+  if (!vehicleNum) { showToast('Please enter your vehicle number'); return; }
+  if (!vehicleType) { showToast('Please select vehicle type'); return; }
+  if (!phone) { showToast('Please enter phone number'); return; }
+  if (!license) { showToast('Please enter license number'); return; }
+  if (districts.length === 0) { showToast('Please select at least one service district'); return; }
+
+  const photoInput = document.getElementById('drv-vehicle-photo');
+  const photoPreview = document.getElementById('drv-photo-preview');
+  const photo = photoPreview.style.display !== 'none' ? photoPreview.src : null;
+
+  const driver = {
+    id: ++state.driverIdCounter,
+    name, vehicleNum, vehicleType, phone, license, districts, photo,
+    status: 'available', deliveries: 0,
+    registeredAt: new Date().toISOString()
+  };
+
+  state.driver = driver;
+  state.drivers.push(driver);
+  state.role = 'driver';
+  saveState();
+
+  showToast('🎉 Registration complete! Welcome, ' + name);
+  setTimeout(() => goTo('screen-driver-dash'), 800);
+}
+
+function registerShopkeeper() {
+  const storeName = document.getElementById('shop-name').value.trim();
+  const owner = document.getElementById('shop-owner').value.trim();
+  const phone = document.getElementById('shop-phone').value.trim();
+  const address = document.getElementById('shop-address').value.trim();
+  const district = document.getElementById('shop-district').value;
+  const lat = document.getElementById('shop-lat').value;
+  const lng = document.getElementById('shop-lng').value;
+
+  if (!storeName) { showToast('Please enter store name'); return; }
+  if (!owner) { showToast('Please enter owner name'); return; }
+  if (!phone) { showToast('Please enter phone number'); return; }
+  if (!address) { showToast('Please enter store address'); return; }
+  if (!district) { showToast('Please select your district'); return; }
+
+  const shop = {
+    storeName, owner, phone, address, district, lat, lng,
+    registeredAt: new Date().toISOString()
+  };
+  state.shopkeeper = shop;
+  state.role = 'shopkeeper';
+  saveState();
+
+  showToast('🎉 Registration complete! Welcome, ' + storeName);
+  setTimeout(() => goTo('screen-shop-dash'), 800);
+}
+
+// ===================== DRIVER DASHBOARD =====================
+function updateDriverDash() {
+  const drv = state.driver || (state.drivers[0]);
+  if (!drv) return;
+  document.getElementById('drv-dash-name').textContent = drv.name || 'Driver';
+  document.getElementById('drv-dash-vehicle').textContent = (drv.vehicleNum || drv.vehicle || '') + ' · ' + (drv.vehicleType || '');
+  document.getElementById('drv-stat-deliveries').textContent = drv.deliveries || 0;
+  document.getElementById('drv-stat-districts').textContent = drv.districts?.includes('all') ? '77' : (drv.districts?.length || 0);
+  setDriverStatus(drv.status || 'available');
+  updateServiceUI();
+  renderDriverRequests();
+}
+
+function setDriverStatus(status) {
+  const drv = state.driver;
+  if (drv) { drv.status = status; saveState(); }
+
+  const availBtn = document.getElementById('btn-available');
+  const busyBtn = document.getElementById('btn-busy');
+  const badge = document.getElementById('drv-status-badge');
+  if (!availBtn) return;
+
+  availBtn.className = status === 'available' ? 'toggle-opt active success' : 'toggle-opt';
+  busyBtn.className = status === 'busy' ? 'toggle-opt active danger' : 'toggle-opt';
+  if (badge) {
+    badge.textContent = status === 'available' ? '● Available' : '● Busy';
+    badge.style.background = status === 'available' ? 'rgba(45,106,79,0.25)' : 'rgba(155,34,38,0.25)';
+  }
+}
+
+function renderDriverRequests() {
+  const el = document.getElementById('drv-requests-list');
+  if (!el) return;
+  const myRequests = state.deliveries.filter(d => d.driverId == (state.driver?.id || state.driver?.vehicleNum) && d.status !== 'delivered');
+  if (myRequests.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No pending requests</div><div class="empty-sub">Waiting for shopkeepers to assign you</div></div>`;
+    return;
+  }
+  el.innerHTML = myRequests.map(req => `
+    <div class="list-item">
+      <div class="list-item-icon">📦</div>
+      <div class="list-item-info">
+        <div class="list-item-title">${req.load}</div>
+        <div class="list-item-sub">→ ${req.destDistrict} · ${req.shopName}</div>
+      </div>
+      <div class="list-item-right">
+        <span class="status-badge" style="font-size:11px; padding:4px 8px; background:rgba(26,58,92,0.1); color:var(--primary);">${req.status}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===================== SHOPKEEPER DASHBOARD =====================
+function updateShopDash() {
+  const sh = state.shopkeeper;
+  if (!sh) return;
+  document.getElementById('shop-dash-name').textContent = sh.owner || 'Shopkeeper';
+  document.getElementById('shop-dash-store').textContent = sh.storeName || '';
+  const myDel = state.deliveries.filter(d => d.shopPhone === sh.phone);
+  document.getElementById('shop-stat-requests').textContent = myDel.length;
+  document.getElementById('shop-stat-completed').textContent = myDel.filter(d => d.status === 'delivered').length;
+  updateServiceUI();
+}
+
+function updateServiceUI() {
+  const dots = document.querySelectorAll('.service-dot');
+  const plans = document.querySelectorAll('.service-plan');
+  const descs = document.querySelectorAll('.service-desc');
+
+  dots.forEach(d => d.style.background = IS_FREE ? '#4ade80' : '#ef4444');
+  plans.forEach(p => p.textContent = IS_FREE ? 'Free Plan' : 'Premium Plan · NPR 100/month');
+  descs.forEach(d => d.textContent = IS_FREE ? 'All features included at no cost' : 'Full access — monthly subscription');
+}
+
+function renewService() {
+  if (IS_FREE) {
+    showToast('✅ Service is active and free! No payment needed.');
+  } else {
+    showToast('💳 Redirecting to payment gateway (NPR 100/month)...');
+    // Payment gateway integration point
+    // window.location.href = '/payment?amount=100&currency=NPR';
+  }
+}
+
+// ===================== DELIVERY REQUEST =====================
+function populateRequestDrivers() {
+  const sel = document.getElementById('req-driver');
+  if (!sel) return;
+  const available = state.drivers.filter(d => d.status === 'available');
+  while (sel.options.length > 1) sel.remove(1);
+  available.forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d.id || d.vehicleNum;
+    opt.textContent = `${d.name} — ${d.vehicleType || ''} (${d.vehicleNum || d.vehicle || ''})`;
+    sel.appendChild(opt);
+  });
+}
+
+function submitDeliveryRequest() {
+  const load = document.getElementById('req-load').value.trim();
+  const pickup = document.getElementById('req-pickup').value.trim();
+  const destDistrict = document.getElementById('req-district').value;
+  const destAddress = document.getElementById('req-dest-address').value.trim();
+  const tracking = document.getElementById('req-tracking').checked;
+  const driverSel = document.getElementById('req-driver').value;
+
+  if (!load) { showToast('Please describe the load'); return; }
+  if (!pickup) { showToast('Please enter pickup location'); return; }
+  if (!destDistrict) { showToast('Please select destination district'); return; }
+  if (!destAddress) { showToast('Please enter delivery address'); return; }
+
+  const sh = state.shopkeeper || {};
+  const delivId = 'DEL-' + (++state.deliveryIdCounter);
+  const selectedDriver = driverSel ? state.drivers.find(d => String(d.id) === driverSel || d.vehicleNum === driverSel) : state.drivers.filter(d => d.status === 'available')[0];
+
+  const delivery = {
+    id: delivId,
+    shopName: sh.storeName || 'Unknown Shop',
+    shopPhone: sh.phone || '',
+    load: load + (document.getElementById('req-qty').value ? ' (' + document.getElementById('req-qty').value + ')' : ''),
+    pickup,
+    destDistrict,
+    destAddress,
+    receiverPhone: document.getElementById('req-receiver-phone').value,
+    notes: document.getElementById('req-notes').value,
+    tracking,
+    driverId: selectedDriver?.id || selectedDriver?.vehicleNum,
+    driverName: selectedDriver?.name || 'Unassigned',
+    driverVehicle: selectedDriver?.vehicleNum || selectedDriver?.vehicle || '—',
+    status: 'pending',
+    trackingStep: 0,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+
+  state.deliveries.push(delivery);
+  saveState();
+
+  showToast('📤 Delivery request submitted! ID: ' + delivId);
+  setTimeout(() => {
+    goTo('screen-my-deliveries');
+  }, 1000);
+}
+
+// ===================== DRIVERS LIST =====================
+function renderDriversList() {
+  const container = document.getElementById('drivers-list-container');
+  const filterDist = document.getElementById('filter-district')?.value || '';
+  if (!container) return;
+
+  let drivers = state.drivers;
+  if (filterDist) {
+    drivers = drivers.filter(d => d.districts?.includes('all') || d.districts?.includes(filterDist));
+  }
+
+  document.getElementById('drv-count-badge').textContent = drivers.length;
+
+  if (drivers.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🚚</div><div class="empty-text">No drivers available</div><div class="empty-sub">Try a different district filter</div></div>`;
+    return;
+  }
+
+  container.innerHTML = drivers.map(d => {
+    const isAllNepal = d.districts?.includes('all');
+    const districtTags = isAllNepal
+      ? '<span class="district-tag all-nepal">🌏 All Nepal</span>'
+      : (d.districts || []).slice(0, 3).map(dist => `<span class="district-tag">${dist}</span>`).join('') + (d.districts?.length > 3 ? `<span class="district-tag">+${d.districts.length - 3}</span>` : '');
+
+    return `<div class="driver-card">
+      <div class="driver-avatar">${d.photo ? `<img src="${d.photo}" alt="">` : '🚗'}</div>
+      <div class="driver-info">
+        <div class="driver-name">${d.name}</div>
+        <div class="driver-vehicle">🚛 ${d.vehicleType || 'Truck'} · ${d.vehicleNum || d.vehicle || ''}</div>
+        <div class="driver-districts">${districtTags}</div>
+        <div class="hire-btn">
+          <button class="btn btn-primary btn-sm" onclick="hireDriver('${d.id || d.vehicleNum}')" ${d.status !== 'available' ? 'disabled style="opacity:0.5"' : ''}>
+            ${d.status === 'available' ? '📞 Hire Driver' : '⏳ Busy'}
+          </button>
+        </div>
+      </div>
+      <div class="driver-status">
+        <span class="status-badge status-${d.status}">${d.status === 'available' ? 'Available' : 'Busy'}</span>
+        <div style="font-size: 11px; color: var(--text3); margin-top: 6px; text-align: center;">${d.deliveries || 0} trips</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterDrivers() { renderDriversList(); }
+
+function hireDriver(driverId) {
+  const driver = state.drivers.find(d => String(d.id) === String(driverId) || d.vehicleNum === driverId);
+  if (!driver) return;
+  showToast(`📞 Contacting ${driver.name}... (${driver.phone || '—'})`);
+  // Pre-fill driver in request form
+  goTo('screen-new-request');
+  setTimeout(() => {
+    const sel = document.getElementById('req-driver');
+    if (sel) {
+      for (let o of sel.options) { if (o.value === String(driver.id) || o.value === driver.vehicleNum) { o.selected = true; break; } }
+    }
+  }, 300);
+}
+
+// ===================== DELIVERIES =====================
+const DELIVERY_STEPS = ['Pending','Picked Up','In Transit','Out for Delivery','Delivered'];
+
+function renderDeliveries(tab = 0) {
+  const el = document.getElementById('deliveries-list');
+  if (!el) return;
+  const sh = state.shopkeeper;
+  let all = state.deliveries;
+  if (sh) all = all.filter(d => d.shopPhone === sh.phone || d.shopName === sh.storeName);
+
+  let filtered = all;
+  if (tab === 0) filtered = all.filter(d => d.status !== 'delivered');
+  else if (tab === 1) filtered = all.filter(d => d.status === 'delivered');
+
+  if (filtered.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No deliveries found</div><div class="empty-sub">${tab === 0 ? 'Your active deliveries will appear here' : 'Completed deliveries will appear here'}</div></div>`;
+    return;
+  }
+
+  el.innerHTML = filtered.map(d => {
+    const stepIdx = DELIVERY_STEPS.indexOf(d.status.charAt(0).toUpperCase() + d.status.slice(1)) || 0;
+    const pct = Math.round((Math.max(0, stepIdx) / (DELIVERY_STEPS.length - 1)) * 100);
+    return `<div class="list-item" style="flex-direction: column; align-items: stretch; gap: 10px;" onclick="openDelivery('${d.id}')">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="list-item-icon">📦</div>
+        <div class="list-item-info">
+          <div class="list-item-title">${d.load}</div>
+          <div class="list-item-sub">→ ${d.destDistrict} · ${d.id}</div>
+        </div>
+        <span class="status-badge" style="font-size:11px; background:rgba(26,58,92,0.08); color:var(--primary); padding:4px 10px;">${d.status}</span>
+      </div>
+      ${d.tracking ? `<div style="background: var(--surface2); border-radius: 6px; padding: 8px 10px;">
+        <div style="font-size:11px; color: var(--text3); margin-bottom: 4px;">${d.driverName} · ${pct}% complete</div>
+        <div style="background: var(--border); border-radius: 4px; height: 6px;"><div style="background: var(--primary); height: 100%; border-radius: 4px; width: ${pct}%; transition: width 0.5s;"></div></div>
+      </div>` : ''}
+      <div style="display:flex; gap: 8px;">
+        ${d.status !== 'delivered' ? `<button class="btn btn-outline btn-sm" style="flex:1" onclick="event.stopPropagation(); trackDelivery('${d.id}')">📡 Track</button>` : ''}
+        ${d.status === 'delivered' ? `<button class="btn btn-success btn-sm" style="flex:1" onclick="event.stopPropagation(); viewReceipt('${d.id}')">🧾 Receipt</button>` : ''}
+        ${d.status !== 'delivered' && d.status === 'pending' ? `<button class="btn btn-accent btn-sm" style="flex:1" onclick="event.stopPropagation(); advanceDelivery('${d.id}')">▶ Advance</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let currentDelivTab = 0;
+function switchDelivTab(idx) {
+  currentDelivTab = idx;
+  document.querySelectorAll('.tab-bar .tab').forEach((t, i) => t.className = 'tab' + (i === idx ? ' active' : ''));
+  renderDeliveries(idx);
+}
+
+function openDelivery(id) {
+  trackDelivery(id);
+}
+
+function advanceDelivery(id) {
+  const d = state.deliveries.find(x => x.id === id);
+  if (!d) return;
+  const steps = ['pending','picked up','in transit','out for delivery','delivered'];
+  const idx = steps.indexOf(d.status.toLowerCase());
+  if (idx < steps.length - 1) {
+    d.status = steps[idx + 1];
+    d.trackingStep = idx + 1;
+    d.updatedAt = new Date().toISOString();
+    if (d.status === 'delivered') {
+      const drv = state.drivers.find(x => String(x.id) === String(d.driverId));
+      if (drv) drv.deliveries = (drv.deliveries || 0) + 1;
+    }
+    saveState();
+    renderDeliveries(currentDelivTab);
+    showToast('Status updated: ' + d.status);
+  }
+}
+
+// ===================== TRACKING =====================
+function trackDelivery(id) {
+  const d = state.deliveries.find(x => x.id === id);
+  if (!d) return;
+  goTo('screen-tracking');
+
+  const steps = ['Pending','Picked Up','In Transit','Out for Delivery','Delivered'];
+  const currentIdx = steps.findIndex(s => s.toLowerCase() === d.status.toLowerCase()) || 0;
+
+  const stepsHTML = steps.map((step, i) => {
+    const cls = i < currentIdx ? 'done' : i === currentIdx ? 'active' : 'pending';
+    const icon = i < currentIdx ? '✓' : i === currentIdx ? '●' : String(i + 1);
+    const lineHTML = i < steps.length - 1 ? `<div class="track-line ${i < currentIdx ? 'done' : ''}"></div>` : '';
+    return `<div class="track-step"><div class="track-circle ${cls}">${icon}</div><div class="track-label">${step}</div></div>${lineHTML}`;
+  }).join('');
+
+  document.getElementById('tracking-content').innerHTML = `
+    ${d.tracking ? `<div class="tracking-bar"><h4>📡 Live Tracking Enabled</h4><p>Real-time updates from driver</p></div>` : `<div style="background:rgba(202,103,2,0.1); border-left:4px solid var(--warning); padding: 12px 16px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-bottom: 12px;"><h4 style="color:var(--warning); font-size:13px; font-weight:700;">Basic Tracking</h4><p style="font-size:12px; color:var(--text3);">Delivery completion update only</p></div>`}
+
+    <div class="form-section">
+      <h3>📦 Delivery #${d.id}</h3>
+      <div class="progress-track">${stepsHTML}</div>
+    </div>
+
+    <div class="form-section">
+      <h3>📋 Details</h3>
+      <div class="receipt-row"><span class="receipt-label">Load</span><span class="receipt-val">${d.load}</span></div>
+      <div class="receipt-row"><span class="receipt-label">From</span><span class="receipt-val">${d.pickup}</span></div>
+      <div class="receipt-row"><span class="receipt-label">To</span><span class="receipt-val">${d.destAddress}, ${d.destDistrict}</span></div>
+      <div class="receipt-row"><span class="receipt-label">Driver</span><span class="receipt-val">${d.driverName}</span></div>
+      <div class="receipt-row"><span class="receipt-label">Vehicle</span><span class="receipt-val">${d.driverVehicle}</span></div>
+      <div class="receipt-row"><span class="receipt-label">Status</span><span class="receipt-val" style="color:var(--primary); font-weight:700;">${d.status}</span></div>
+    </div>
+
+    ${d.status !== 'delivered' ? `<button class="btn btn-accent" onclick="advanceDelivery('${d.id}'); trackDelivery('${d.id}')">▶ Advance Status (Demo)</button>` : `<button class="btn btn-success" onclick="viewReceipt('${d.id}')">🧾 View Receipt</button>`}
+  `;
+
+  document.getElementById('tracking-status-badge').textContent = d.status;
+}
+
+// ===================== RECEIPT =====================
+function viewReceipt(id) {
+  const d = state.deliveries.find(x => x.id === id);
+  if (!d) return;
+  goTo('screen-receipt');
+
+  const now = new Date(d.updatedAt || d.createdAt);
+  const dateStr = now.toLocaleDateString('en-NP', { year: 'numeric', month: 'long', day: 'numeric' });
+  const timeStr = now.toLocaleTimeString('en-NP', { hour: '2-digit', minute: '2-digit' });
+
+  document.getElementById('receipt-content').innerHTML = `
+    <div class="receipt">
+      <div class="receipt-header">
+        <div class="receipt-logo">🚛</div>
+        <div class="receipt-title">Nepal Logistics</div>
+        <div class="receipt-sub">Digital Delivery Receipt</div>
+        <div style="margin-top: 8px; font-size: 11px; color: var(--text3); font-family: monospace;">${d.id}</div>
+      </div>
+
+      <div class="receipt-row"><span class="receipt-label">Date</span><span class="receipt-val">${dateStr}</span></div>
+      <div class="receipt-row"><span class="receipt-label">Time</span><span class="receipt-val">${timeStr}</span></div>
+      <div class="receipt-row"><span class="receipt-label">Sender</span><span class="receipt-val">${d.shopName}</span></div>
+      <div class="receipt-row"><span class="receipt-label">Load</span><span class="receipt-val">${d.load}</span></div>
+      <div class="receipt-row"><span class="receipt-label">From</span><span class="receipt-val">${d.pickup}</span></div>
+      <div class="receipt-row"><span class="receipt-label">To</span><span class="receipt-val">${d.destAddress}</span></div>
+      <div class="receipt-row"><span class="receipt-label">District</span><span class="receipt-val">${d.destDistrict}</span></div>
+      <div class="receipt-row"><span class="receipt-label">Driver</span><span class="receipt-val">${d.driverName}</span></div>
+      <div class="receipt-row"><span class="receipt-label">Vehicle</span><span class="receipt-val">${d.driverVehicle}</span></div>
+      <div class="receipt-row"><span class="receipt-label">Tracking</span><span class="receipt-val">${d.tracking ? '✅ Enabled' : '—'}</span></div>
+      <div class="receipt-row" style="border-bottom: none; padding-top: 12px;">
+        <span class="receipt-label" style="font-weight: 700; color: var(--text);">Status</span>
+        <span class="receipt-val" style="color: var(--success); font-weight: 800; font-size: 16px;">${d.status.toUpperCase()}</span>
+      </div>
+
+      <div class="receipt-footer">
+        <div style="font-size: 28px; margin-bottom: 4px;">✅</div>
+        <div style="font-size: 13px; font-weight: 700; color: var(--success);">Delivery Confirmed</div>
+        <div class="receipt-id" style="margin-top: 8px;">${d.id} · Nepal Logistics</div>
+        <div style="font-size: 11px; color: var(--text3); margin-top: 4px;">This is an automated digital receipt</div>
+      </div>
+    </div>
+  `;
+}
+
+function downloadReceipt() { showToast('💾 Receipt saved to Downloads'); }
+function shareReceipt() {
+  if (navigator.share) { navigator.share({ title: 'Delivery Receipt — Nepal Logistics', text: 'Delivery completed! View receipt.' }); }
+  else { showToast('📋 Receipt link copied!'); }
+}
+
+// ===================== TOAST =====================
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ===================== LOGIN (DEMO) =====================
+function showLogin() {
+  // Demo login flow
+  const choice = confirm('Login as:\n\nOK → Driver\nCancel → Shopkeeper');
+  if (choice) {
+    if (state.driver) { state.role = 'driver'; goTo('screen-driver-dash'); }
+    else { goTo('screen-driver-reg'); }
+  } else {
+    if (state.shopkeeper) { state.role = 'shopkeeper'; goTo('screen-shop-dash'); }
+    else { goTo('screen-shop-reg'); }
+  }
+}
+
+// ===================== PWA =====================
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('visible');
+});
+
+function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; document.getElementById('install-banner').classList.remove('visible'); });
+  }
+}
+
+window.addEventListener('online', () => document.getElementById('offline-bar').classList.remove('visible'));
+window.addEventListener('offline', () => document.getElementById('offline-bar').classList.add('visible'));
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  const sw = `
+    const CACHE = 'nepal-logistics-v1';
+    const ASSETS = ['/'];
+    self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))));
+    self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(() => new Response('Offline', {status: 503})))));
+  `;
+  const blob = new Blob([sw], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
+}
+
+// Web App Manifest
+const manifest = {
+  name: 'Nepal Logistics',
+  short_name: 'NL Logistics',
+  description: 'Connect shopkeepers with drivers across all 77 districts of Nepal',
+  start_url: '/',
+  display: 'standalone',
+  theme_color: '#1a3a5c',
+  background_color: '#f4f6f8',
+  icons: [{ src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🚛</text></svg>', sizes: '192x192', type: 'image/svg+xml' }]
+};
+const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+document.getElementById('manifest-link').href = URL.createObjectURL(manifestBlob);
+
+// ===================== INIT =====================
+function init() {
+  loadState();
+  buildDistrictList('district-list-drv', 'district-search-drv', 'chkdrv');
+  NEPAL_DISTRICTS.sort().forEach(d => {
+    ['shop-district', 'req-district', 'filter-district'].forEach(selId => {
+      const sel = document.getElementById(selId);
+      if (sel && !Array.from(sel.options).find(o => o.value === d)) {
+        const opt = document.createElement('option');
+        opt.value = d; opt.textContent = d;
+        sel.appendChild(opt);
+      }
+    });
+  });
+
+  // Resume session
+  if (state.role === 'driver' && state.driver) goTo('screen-driver-dash');
+  else if (state.role === 'shopkeeper' && state.shopkeeper) goTo('screen-shop-dash');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
